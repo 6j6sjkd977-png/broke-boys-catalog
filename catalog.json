@@ -7,15 +7,44 @@
       "Худи",
       "Джинсы",
       "Шорты",
+      "Обувь",
       "Шапки",
       "Аксессуары"
     ],
-    "total": 10,
+    "total": 11,
     "can_edit": false,
     "seller": "workstyle_95",
     "channel": "br0ke_shop"
   },
   "items": [
+    {
+      "id": 21,
+      "title": "Ботинки Timberland",
+      "category": "Обувь",
+      "price": 6990,
+      "description": "Ботинки Timberland\nВ наличии\n6990₽\nОписание товара\nTimberland 6 Inch Premium Boot\n• Оригинал\n• Состояние: 9/10\n• Размер: 39\n• Цена: 6.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "39",
+      "condition": "9/10",
+      "photo": "photos/21_0.jpg",
+      "thumb": "photos/21_0_thumb.jpg",
+      "photos": [
+        "photos/21_0.jpg",
+        "photos/21_1.jpg",
+        "photos/21_2.jpg",
+        "photos/21_3.jpg",
+        "photos/21_4.jpg"
+      ],
+      "thumbs": [
+        "photos/21_0_thumb.jpg",
+        "photos/21_1_thumb.jpg",
+        "photos/21_2_thumb.jpg",
+        "photos/21_3_thumb.jpg",
+        "photos/21_4_thumb.jpg"
+      ],
+      "channel_message_id": null,
+      "in_stock": true,
+      "created_at": "2026-12-30T21:57:53.432808+00:00"
+    },
     {
       "id": 20,
       "title": "Картхолдер Louis Vuitton",
