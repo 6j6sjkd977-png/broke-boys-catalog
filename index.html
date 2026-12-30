@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Broke Boys Club</title>
+    <link rel="stylesheet" href="styles.css?v=10" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div>
+          <p class="eyebrow">В наличии</p>
+          <h1>Broke Boys Club</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="favHeadBtn" type="button" aria-label="Избранное">♡</button>
+          <button class="icon-btn" id="cartHeadBtn" type="button" aria-label="Корзина">
+            <span>👜</span>
+            <i class="badge" id="cartBadge" hidden>0</i>
+          </button>
+          <button class="ghost" id="addBtn" type="button" hidden>Добавить</button>
+        </div>
+      </header>
+
+      <section id="catalogPane">
+        <label class="search">
+          <span>Поиск</span>
+          <input id="search" type="search" placeholder="Название, категория, описание" />
+        </label>
+
+        <label class="sort">
+          <span>Сортировка</span>
+          <select id="sort">
+            <option value="default">По умолчанию</option>
+            <option value="new">Новинки</option>
+            <option value="price_asc">Цена: по возрастанию</option>
+            <option value="price_desc">Цена: по убыванию</option>
+          </select>
+        </label>
+
+        <div class="chips" id="chips"></div>
+        <p class="count" id="count"></p>
+        <section class="grid" id="grid"></section>
+        <p class="empty" id="empty">Загружаю наличие…</p>
+      </section>
+
+      <section id="favPane" hidden>
+        <p class="count" id="favCount"></p>
+        <section class="grid" id="favGrid"></section>
+        <p class="empty" id="favEmpty">Пока ничего не понравилось</p>
+      </section>
+
+      <section id="cartPane" hidden>
+        <p class="count" id="cartCount"></p>
+        <section class="cart-list" id="cartList"></section>
+        <p class="empty" id="cartEmpty">Корзина пустая</p>
+        <div class="cart-total" id="cartTotal" hidden>
+          <span>Итого</span>
+          <strong id="cartSum"></strong>
+        </div>
+        <a class="primary buy" id="cartBuyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer" hidden>Написать продавцу</a>
+      </section>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="catalog" type="button">Каталог</button>
+      <button class="tab" data-tab="favorites" type="button">Избранное</button>
+      <button class="tab" data-tab="cart" type="button">Корзина</button>
+    </nav>
+
+    <div class="sheet" id="detail" hidden>
+      <button class="sheet-backdrop" type="button" data-close="detail"></button>
+      <article class="sheet-card">
+        <div id="detailHero"></div>
+        <div class="detail-head">
+          <p class="eyebrow" id="detailCategory"></p>
+          <button class="icon-btn heart-btn" id="detailLikeBtn" type="button" aria-label="Нравится">♡</button>
+        </div>
+        <h2 id="detailTitle"></h2>
+        <p class="price" id="detailPrice"></p>
+        <p class="desc" id="detailDesc"></p>
+        <button class="primary" id="detailCartBtn" type="button">В корзину</button>
+        <a class="ghost buy" id="buyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer">Написать продавцу</a>
+        <div class="sheet-actions" id="detailActions" hidden>
+          <button class="ghost" id="editBtn" type="button">Изменить</button>
+          <button class="danger" id="deleteBtn" type="button">Удалить</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="sheet" id="editor" hidden>
+      <button class="sheet-backdrop" type="button" data-close="editor"></button>
+      <form class="sheet-card" id="itemForm">
+        <h2 id="formTitle">Новая вещь</h2>
+        <label>Название <input name="title" required maxlength="80" /></label>
+        <label>Категория
+          <select name="category">
+            <option>Футболки</option>
+            <option>Лонгсливы</option>
+            <option>Свитшоты</option>
+            <option>Худи</option>
+            <option>Свитеры</option>
+            <option>Джинсы</option>
+            <option>Шорты</option>
+            <option>Штаны</option>
+            <option>Куртки</option>
+            <option>Обувь</option>
+            <option>Сумки</option>
+            <option>Шапки</option>
+            <option>Аксессуары</option>
+            <option>Другое</option>
+          </select>
+        </label>
+        <label>Цена, ₽ <input name="price" inputmode="numeric" placeholder="Необязательно" /></label>
+        <label>Описание <textarea name="description" rows="4" maxlength="400"></textarea></label>
+        <label>Фото <input name="photo" type="file" accept="image/*" /></label>
+        <button class="primary" type="submit">Сохранить</button>
+      </form>
+    </div>
+
+    <div class="lightbox" id="lightbox" hidden>
+      <button class="lightbox-close" id="lightboxClose" type="button">Закрыть</button>
+      <button class="lightbox-nav prev" id="lightboxPrev" type="button" aria-label="Предыдущее фото">‹</button>
+      <img id="lightboxImg" alt="">
+      <button class="lightbox-nav next" id="lightboxNext" type="button" aria-label="Следующее фото">›</button>
+      <p class="lightbox-count" id="lightboxCount"></p>
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+    <script src="app.js?v=12" defer></script>
+  </body>
+</html>

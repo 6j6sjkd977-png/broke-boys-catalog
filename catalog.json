@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "title": "Broke Boys Club",
+    "categories": [
+      "Футболки",
+      "Свитшоты",
+      "Худи",
+      "Джинсы",
+      "Шорты",
+      "Шапки"
+    ],
+    "total": 9,
+    "can_edit": false,
+    "seller": "workstyle_95",
+    "channel": "br0ke_shop"
+  },
+  "items": [
+    {
+      "id": 19,
+      "title": "Шапка C.P. Company",
+      "category": "Шапки",
+      "price": 7490,
+      "description": "Шапка C.P. Company\nВ наличии\n7490₽\nОписание товара\nC.P. Company Goggle Beanie\n• Оригинал\n• Состояние: 10/10\n• Размер: UNI\n• Цена: 7.490₽\nСвязь/покупка: @workstyle_95",
+      "size": "UNI",
+      "condition": "10/10",
+      "photo": "photos/19_0.jpg",
+      "thumb": "photos/19_0_thumb.jpg",
+      "photos": [
+        "photos/19_0.jpg",
+        "photos/19_1.jpg",
+        "photos/19_2.jpg"
+      ],
+      "thumbs": [
+        "photos/19_0_thumb.jpg",
+        "photos/19_1_thumb.jpg",
+        "photos/19_2_thumb.jpg"
+      ],
+      "channel_message_id": null,
+      "in_stock": true,
+      "created_at": "2026-12-27T23:17:42.044063+00:00"
+    },
+    {
+      "id": 18,
+      "title": "Кепка AMIRI",
+      "category": "Шапки",
+      "price": 14990,
+      "description": "Кепка AMIRI\nВ наличии\n14990₽\nОписание товара\nAMIRI Three Star Trucker Cap\n• Оригинал\n• Состояние: 9/10\n• Цена: 14.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "",
+      "condition": "9/10",
+      "photo": "photos/18_0.jpg",
+      "thumb": "photos/18_0_thumb.jpg",
+      "photos": [
+        "photos/18_0.jpg",
+        "photos/18_1.jpg",
+        "photos/18_2.jpg",
+        "photos/18_3.jpg",
+        "photos/18_4.jpg"
+      ],
+      "thumbs": [
+        "photos/18_0_thumb.jpg",
+        "photos/18_1_thumb.jpg",
+        "photos/18_2_thumb.jpg",
+        "photos/18_3_thumb.jpg",
+        "photos/18_4_thumb.jpg"
+      ],
+      "channel_message_id": null,
+      "in_stock": true,
+      "created_at": "2026-12-27T23:17:35.441050+00:00"
+    },
+    {
+      "id": 17,
+      "title": "Шапка C.P. Company",
+      "category": "Шапки",
+      "price": 6990,
+      "description": "Шапка C.P. Company\nВ наличии\n6990₽\nОписание товара\nC.P. Company Blue Goggle Beanie\n• Оригинал\n• Состояние: 9/10\n• Размер: S\n• Цена: 6.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "S",
+      "condition": "9/10",
+      "photo": "photos/17_0.jpg",
+      "thumb": "photos/17_0_thumb.jpg",
+      "photos": [
+        "photos/17_0.jpg",
+        "photos/17_1.jpg",
+        "photos/17_2.jpg"
+      ],
+      "thumbs": [
+        "photos/17_0_thumb.jpg",
+        "photos/17_1_thumb.jpg",
+        "photos/17_2_thumb.jpg"
+      ],
+      "channel_message_id": null,
+      "in_stock": true,
+      "created_at": "2026-12-27T22:54:49.485359+00:00"
+    },
+    {
+      "id": 14,
+      "title": "Джинсы Amiri",
+      "category": "Джинсы",
+      "price": 14990,
+      "description": "Джинсы Amiri\nВ наличии\n14990₽\nОписание товара\n• Оригинал\n• Состояние: 9/10\n• Размер: 31\n• Цена: 14.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "31",
+      "condition": "9/10",
+      "photo": "photos/14_0.jpg",
+      "thumb": "photos/14_0_thumb.jpg",
+      "photos": [
+        "photos/14_0.jpg",
+        "photos/14_1.jpg",
+        "photos/14_2.jpg",
+        "photos/14_3.jpg",
+        "photos/14_4.jpg"
+      ],
+      "thumbs": [
+        "photos/14_0_thumb.jpg",
+        "photos/14_1_thumb.jpg",
+        "photos/14_2_thumb.jpg",
+        "photos/14_3_thumb.jpg",
+        "photos/14_4_thumb.jpg"
+      ],
+      "channel_message_id": 1760,
+      "in_stock": true,
+      "created_at": "2026-12-25T09:57:42.897657+00:00"
+    },
+    {
+      "id": 13,
+      "title": "Футболка BBC",
+      "category": "Футболки",
+      "price": 990,
+      "description": "Футболка BBC\nВ наличии\n990₽\nОписание товара\n• Оригинал\n• Состояние: 10/10(новая)\n• Размер: S\n• Цена: 990₽\nСвязь/покупка: @workstyle_95",
+      "size": "S",
+      "condition": "10/10(новая)",
+      "photo": "photos/13_0.jpg",
+      "thumb": "photos/13_0_thumb.jpg",
+      "photos": [
+        "photos/13_0.jpg",
+        "photos/13_1.jpg",
+        "photos/13_2.jpg",
+        "photos/13_3.jpg",
+        "photos/13_4.jpg"
+      ],
+      "thumbs": [
+        "photos/13_0_thumb.jpg",
+        "photos/13_1_thumb.jpg",
+        "photos/13_2_thumb.jpg",
+        "photos/13_3_thumb.jpg",
+        "photos/13_4_thumb.jpg"
+      ],
+      "channel_message_id": 1870,
+      "in_stock": true,
+      "created_at": "2026-12-25T09:57:33.974223+00:00"
+    },
+    {
+      "id": 12,
+      "title": "Шорты Amiri",
+      "category": "Шорты",
+      "price": 19990,
+      "description": "Шорты Amiri\nВ наличии\n19990₽\nОписание товара\n• Оригинал\n• Состояние: 8/10\n• Размер: M\n• Цена: 19.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "M",
+      "condition": "8/10",
+      "photo": "photos/12_0.jpg",
+      "thumb": "photos/12_0_thumb.jpg",
+      "photos": [
+        "photos/12_0.jpg",
+        "photos/12_1.jpg"
+      ],
+      "thumbs": [
+        "photos/12_0_thumb.jpg",
+        "photos/12_1_thumb.jpg"
+      ],
+      "channel_message_id": 1868,
+      "in_stock": true,
+      "created_at": "2026-12-25T09:57:28.261993+00:00"
+    },
+    {
+      "id": 10,
+      "title": "Худи Off-White",
+      "category": "Худи",
+      "price": 4990,
+      "description": "Худи Off-White\nВ наличии\n4990₽\nОписание товара\n• Оригинал\n• Состояние: 10/10\n• Размер: M\n• Цена: 4.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "M",
+      "condition": "10/10",
+      "photo": "photos/10_0.jpg",
+      "thumb": "photos/10_0_thumb.jpg",
+      "photos": [
+        "photos/10_0.jpg",
+        "photos/10_1.jpg",
+        "photos/10_2.jpg",
+        "photos/10_3.jpg"
+      ],
+      "thumbs": [
+        "photos/10_0_thumb.jpg",
+        "photos/10_1_thumb.jpg",
+        "photos/10_2_thumb.jpg",
+        "photos/10_3_thumb.jpg"
+      ],
+      "channel_message_id": 2089,
+      "in_stock": true,
+      "created_at": "2026-12-25T09:57:13.432193+00:00"
+    },
+    {
+      "id": 9,
+      "title": "Свитшот Off-White",
+      "category": "Свитшоты",
+      "price": 4990,
+      "description": "Свитшот Off-White\nВ наличии\n4990₽\nОписание товара\n• Оригинал\n• Состояние: 9/10\n• Размер: M\n• Цена: 4.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "M",
+      "condition": "9/10",
+      "photo": "photos/9_0.jpg",
+      "thumb": "photos/9_0_thumb.jpg",
+      "photos": [
+        "photos/9_0.jpg",
+        "photos/9_1.jpg",
+        "photos/9_2.jpg"
+      ],
+      "thumbs": [
+        "photos/9_0_thumb.jpg",
+        "photos/9_1_thumb.jpg",
+        "photos/9_2_thumb.jpg"
+      ],
+      "channel_message_id": 2086,
+      "in_stock": true,
+      "created_at": "2026-12-25T09:57:07.017525+00:00"
+    },
+    {
+      "id": 8,
+      "title": "Свитшот Gucci x Doraemon",
+      "category": "Свитшоты",
+      "price": 7990,
+      "description": "Свитшот Gucci x Doraemon\nВ наличии\n7990₽\nОписание товара\n• Оригинал\n• Состояние: 9/10\n• Размер: S\n• Цена: 7.990₽\nСвязь/покупка: @workstyle_95",
+      "size": "S",
+      "condition": "9/10",
+      "photo": "photos/8_0.jpg",
+      "thumb": "photos/8_0_thumb.jpg",
+      "photos": [
+        "photos/8_0.jpg",
+        "photos/8_1.jpg",
+        "photos/8_2.jpg",
+        "photos/8_3.jpg"
+      ],
+      "thumbs": [
+        "photos/8_0_thumb.jpg",
+        "photos/8_1_thumb.jpg",
+        "photos/8_2_thumb.jpg",
+        "photos/8_3_thumb.jpg"
+      ],
+      "channel_message_id": 2082,
+      "in_stock": true,
+      "created_at": "2026-12-25T09:57:01.548038+00:00"
+    }
+  ]
+}
