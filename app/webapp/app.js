@@ -7,9 +7,13 @@ if (tg) {
 const LIKE_KEY = "bbc_likes";
 const CART_KEY = "bbc_cart";
 
+const SIZE_NONE = "__none__";
+const SIZE_ORDER = ["XXS", "XS", "XS/S", "S", "S/M", "M", "M/L", "L", "L/XL", "XL", "XXL", "XXXL", "UNI"];
+
 const state = {
   query: "",
   category: "",
+  size: "",
   sort: "default",
   items: [],
   allItems: [],
@@ -28,6 +32,7 @@ const els = {
   search: document.getElementById("search"),
   sort: document.getElementById("sort"),
   chips: document.getElementById("chips"),
+  sizeChips: document.getElementById("sizeChips"),
   grid: document.getElementById("grid"),
   favGrid: document.getElementById("favGrid"),
   count: document.getElementById("count"),
@@ -172,6 +177,75 @@ function wordFor(n) {
   return "вещей";
 }
 
+function foldSizeText(value) {
+  return String(value || "")
+    .trim()
+    .replace(/ё/gi, "е")
+    .replace(/Х/g, "X")
+    .replace(/х/g, "x")
+    .replace(/С/g, "S")
+    .replace(/с/g, "s")
+    .replace(/М/g, "M")
+    .replace(/м/g, "m")
+    .replace(/Л/g, "L")
+    .replace(/л/g, "l");
+}
+
+function normalizeSize(raw) {
+  const original = String(raw || "").trim();
+  if (!original) return "";
+  if (/^\d+(?:[.,]\d+)?$/.test(original)) return original.replace(",", ".");
+
+  const folded = foldSizeText(original).toUpperCase().replace(/[–—−]/g, "-").replace(/\s+/g, "");
+  const combo = folded.replace(/-/g, "/");
+  const comboMatch = combo.match(/^(XXXL|XXL|XXS|XL|XS|S|M|L)\/(XXXL|XXL|XXS|XL|XS|S|M|L)$/);
+  if (comboMatch) return `${comboMatch[1]}/${comboMatch[2]}`;
+
+  const letterMatch = folded.match(/^(XXXL|XXL|XXS|XL|XS|UNI|S|M|L)(?:$|[^A-Z0-9])/);
+  if (letterMatch) return letterMatch[1];
+  if (SIZE_ORDER.includes(folded) || SIZE_ORDER.includes(combo)) return SIZE_ORDER.includes(folded) ? folded : combo;
+  return original;
+}
+
+function sizeKey(item) {
+  return normalizeSize(item?.size) || SIZE_NONE;
+}
+
+function sizeLabel(key) {
+  return !key || key === SIZE_NONE ? "Без размера" : key;
+}
+
+function sizeHeading(key) {
+  return !key || key === SIZE_NONE ? "Без размера" : `Размер ${key}`;
+}
+
+function compareSizes(a, b) {
+  if (a === SIZE_NONE) return 1;
+  if (b === SIZE_NONE) return -1;
+  const ai = SIZE_ORDER.indexOf(a);
+  const bi = SIZE_ORDER.indexOf(b);
+  if (ai !== -1 || bi !== -1) {
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  }
+  const an = Number(String(a).replace(",", "."));
+  const bn = Number(String(b).replace(",", "."));
+  if (!Number.isNaN(an) && !Number.isNaN(bn) && String(a).trim() !== "" && String(b).trim() !== "") {
+    return an - bn;
+  }
+  return String(a).localeCompare(String(b), "ru");
+}
+
+function availableSizeKeys() {
+  const keys = new Set();
+  for (const item of state.allItems) {
+    if (state.category && item.category !== state.category) continue;
+    keys.add(sizeKey(item));
+  }
+  return [...keys].sort(compareSizes);
+}
+
 function renderChips() {
   const names = ["Все", ...state.categories];
   els.chips.innerHTML = names
@@ -179,6 +253,18 @@ function renderChips() {
       const value = name === "Все" ? "" : name;
       const active = state.category === value ? "active" : "";
       return `<button class="chip ${active}" data-category="${value}" type="button">${name}</button>`;
+    })
+    .join("");
+}
+
+function renderSizeChips() {
+  const keys = availableSizeKeys();
+  if (state.size && !keys.includes(state.size)) state.size = "";
+  const chips = [{ key: "", label: "Все" }, ...keys.map((key) => ({ key, label: sizeLabel(key) }))];
+  els.sizeChips.innerHTML = chips
+    .map(({ key, label }) => {
+      const active = state.size === key ? "active" : "";
+      return `<button class="chip ${active}" data-size="${key}" type="button">${label}</button>`;
     })
     .join("");
 }
@@ -234,11 +320,34 @@ function bindScrollers(root) {
   });
 }
 
+function groupedBySize(items) {
+  const map = new Map();
+  for (const item of items) {
+    const key = sizeKey(item);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(item);
+  }
+  return [...map.keys()].sort(compareSizes).map((key) => ({
+    key,
+    name: sizeHeading(key),
+    items: map.get(key),
+  }));
+}
+
+function sizeGroupHtml(group) {
+  return `
+    <section class="size-block">
+      <h2>${group.name}</h2>
+      <div class="grid">${group.items.map(cardHtml).join("")}</div>
+    </section>
+  `;
+}
+
 function renderGrid() {
   const n = state.items.length;
   els.count.textContent = n ? `${n} ${wordFor(n)}` : "";
   els.empty.hidden = state.items.length > 0;
-  els.grid.innerHTML = state.items.map(cardHtml).join("");
+  els.grid.innerHTML = groupedBySize(state.items).map(sizeGroupHtml).join("");
   bindScrollers(els.grid);
 }
 
@@ -246,7 +355,7 @@ function renderFavorites() {
   const items = state.allItems.filter((item) => isLiked(item.id));
   els.favCount.textContent = items.length ? `${items.length} ${wordFor(items.length)}` : "";
   els.favEmpty.hidden = items.length > 0;
-  els.favGrid.innerHTML = items.map(cardHtml).join("");
+  els.favGrid.innerHTML = groupedBySize(items).map(sizeGroupHtml).join("");
   bindScrollers(els.favGrid);
 }
 
@@ -320,10 +429,13 @@ function applyLocalFilters(items) {
   if (state.category) {
     rows = rows.filter((item) => item.category === state.category);
   }
+  if (state.size) {
+    rows = rows.filter((item) => sizeKey(item) === state.size);
+  }
   if (state.query) {
     const query = state.query.toLowerCase();
     rows = rows.filter((item) =>
-      [item.title, item.description, item.category, item.size]
+      [item.title, item.description, item.category, item.size, normalizeSize(item.size), sizeLabel(sizeKey(item))]
         .join(" ")
         .toLowerCase()
         .includes(query)
@@ -381,17 +493,18 @@ async function load() {
   if (meta.title) document.querySelector("h1").textContent = meta.title;
   state.allItems = catalogData.items;
   pruneSaved();
+  renderChips();
+  renderSizeChips();
   if (catalogData.live) {
     const params = new URLSearchParams();
     if (state.query) params.set("q", state.query);
     if (state.category) params.set("category", state.category);
     if (state.sort) params.set("sort", state.sort);
     const data = await api(`/api/items?${params.toString()}`);
-    state.items = data.items;
+    state.items = applyLocalFilters(data.items);
   } else {
     state.items = applyLocalFilters(state.allItems);
   }
-  renderChips();
   renderSaved();
   if (!state.items.length) {
     els.empty.hidden = false;
@@ -575,6 +688,13 @@ els.chips.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
   state.category = button.dataset.category;
+  await load();
+});
+
+els.sizeChips.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-size]");
+  if (!button) return;
+  state.size = button.dataset.size;
   await load();
 });
 
