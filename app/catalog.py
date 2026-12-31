@@ -221,15 +221,16 @@ def add_item(
     gallery: list[str] | None = None,
     channel_message_id: int | None = None,
     source: str = "manual",
+    quantity: int = 0,
 ) -> dict[str, Any]:
     with connect() as conn:
         cursor = conn.execute(
             """
             INSERT INTO catalog_items(
                 title, category, price, description, photo, created_at,
-                size, condition, gallery, channel_message_id, in_stock, source
+                size, condition, gallery, channel_message_id, in_stock, source, quantity
             )
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
             """,
             (
                 title,
@@ -243,6 +244,7 @@ def add_item(
                 json.dumps(gallery or ([photo] if photo else []), ensure_ascii=False),
                 channel_message_id,
                 source,
+                int(quantity or 0),
             ),
         )
         conn.commit()
