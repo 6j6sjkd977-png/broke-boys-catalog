@@ -301,19 +301,28 @@ def _html(text: str) -> str:
     )
 
 
+def quantity_label(quantity: int | None) -> str:
+    count = int(quantity or 0)
+    if count < 2:
+        return ""
+    return f"{count} шт. в наличии"
+
+
 def description_for_catalog(
     title: str,
     price: int | None,
     size: str = "",
     condition: str = "",
     extra: str = "",
+    quantity: int = 0,
 ) -> str:
     cond = ""
     if condition:
         cond = condition if "/" in condition else f"{condition}/10"
+    stock_line = quantity_label(quantity) or "В наличии"
     lines = [
         title,
-        "В наличии",
+        stock_line,
         f"{price}₽" if price else "цена не указана",
         "Описание товара",
     ]
@@ -337,6 +346,7 @@ def caption_for_post(
     condition: str = "",
     description: str = "",
     html: bool = False,
+    quantity: int = 0,
 ) -> str:
     stock_bot = "catalog_broke_bot"
     reviews = (settings.reviews_url or "https://t.me/otzivybroke").strip()
@@ -356,7 +366,11 @@ def caption_for_post(
     reviews_link = (
         f'<a href="{_html(reviews)}">Отзывы ✅</a>' if html else "Отзывы ✅"
     )
-    lines = [title_text, ""]
+    lines = [title_text]
+    qty = quantity_label(quantity)
+    if qty:
+        lines.append(_html(qty) if html else qty)
+    lines.append("")
     lines.append("• Оригинал")
     if cond:
         lines.append(f"• Состояние: {cond}")

@@ -40,6 +40,7 @@ def connect() -> sqlite3.Connection:
         "channel_message_id": "INTEGER",
         "in_stock": "INTEGER NOT NULL DEFAULT 1",
         "source": "TEXT NOT NULL DEFAULT 'manual'",
+        "quantity": "INTEGER NOT NULL DEFAULT 0",
     }
     for name, spec in extras.items():
         if name not in columns:

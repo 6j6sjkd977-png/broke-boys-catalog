@@ -255,6 +255,7 @@ input, select, textarea {
 }
 
 .card h3 { margin: 0 0 6px; font-size: 16px; }
+.qty { margin: 0 0 6px; color: var(--hint); font-size: 13px; }
 .price { margin: 0; font-weight: 700; }
 .card .meta { margin: 6px 0 0; color: var(--hint); font-size: 12px; }
 

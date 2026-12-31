@@ -107,6 +107,7 @@ def _row(row: Any) -> dict[str, Any]:
         "description": row["description"] or "",
         "size": row["size"] if "size" in row.keys() else "",
         "condition": row["condition"] if "condition" in row.keys() else "",
+        "quantity": int(row["quantity"] or 0) if "quantity" in row.keys() else 0,
         "photo": photo_url or (photos[0] if photos else ""),
         "thumb": _thumb_url(photo or (gallery[0] if gallery else "")),
         "photos": photos,
@@ -263,6 +264,7 @@ def update_item(
     gallery: list[str] | None = None,
     channel_message_id: int | None = None,
     in_stock: bool | None = None,
+    quantity: int | None = None,
 ) -> dict[str, Any] | None:
     current = get_item(item_id)
     if not current:
@@ -280,7 +282,8 @@ def update_item(
             SET title = ?, category = ?, price = ?, description = ?, photo = ?,
                 size = ?, condition = ?, gallery = ?,
                 channel_message_id = COALESCE(?, channel_message_id),
-                in_stock = COALESCE(?, in_stock)
+                in_stock = COALESCE(?, in_stock),
+                quantity = ?
             WHERE id = ?
             """,
             (
@@ -294,6 +297,7 @@ def update_item(
                 json.dumps(gallery_names, ensure_ascii=False),
                 channel_message_id,
                 None if in_stock is None else int(in_stock),
+                int(current.get("quantity") or 0) if quantity is None else int(quantity),
                 item_id,
             ),
         )

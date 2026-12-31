@@ -200,12 +200,19 @@ function cardMedia(item) {
   `;
 }
 
+function quantityLine(item) {
+  const count = Number(item.quantity) || 0;
+  return count >= 2 ? `${count} шт. в наличии` : "";
+}
+
 function cardHtml(item) {
+  const qty = quantityLine(item);
   return `
     <article class="card" data-id="${item.id}">
       ${cardMedia(item)}
       <button class="card-body" data-open="${item.id}" type="button">
         <h3>${item.title}</h3>
+        ${qty ? `<p class="qty">${qty}</p>` : ""}
         <p class="price">${money(item.price)}</p>
         <p class="meta">${[item.category, item.size && `размер ${item.size}`].filter(Boolean).join(" · ")}</p>
       </button>
@@ -268,6 +275,7 @@ function renderCart() {
           ${visual}
           <div>
             <h3>${item.title}</h3>
+            ${quantityLine(item) ? `<p class="qty">${quantityLine(item)}</p>` : ""}
             <p class="price">${money(item.price)}</p>
             <p class="meta">${[item.category, item.size && `размер ${item.size}`].filter(Boolean).join(" · ")}</p>
           </div>
@@ -486,6 +494,10 @@ function showDetail(item) {
     .filter(Boolean)
     .join(" · ");
   document.getElementById("detailTitle").textContent = item.title;
+  const detailQty = document.getElementById("detailQty");
+  const qty = quantityLine(item);
+  detailQty.hidden = !qty;
+  detailQty.textContent = qty;
   document.getElementById("detailPrice").textContent = money(item.price);
   const desc = (item.description || "")
     .split("\n")
