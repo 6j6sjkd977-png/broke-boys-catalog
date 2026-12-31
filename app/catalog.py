@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -48,8 +49,12 @@ def guess_category(title: str) -> str:
         ("Аксессуары", ("ремен", "очк", "шарф", "часы", "картхолдер", "кардхолдер", "кошел", "портмоне")),
     )
     for category, words in rules:
-        if any(word in text for word in words):
-            return category
+        for word in words:
+            if word in {"поло", "polo"}:
+                if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text):
+                    return category
+            elif word in text:
+                return category
     return "Другое"
 
 
