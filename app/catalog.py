@@ -36,7 +36,7 @@ def guess_category(title: str) -> str:
         ("Худи", ("худи", "hoodie")),
         ("Свитшоты", ("свитшот", "sweatshirt", "crewneck")),
         ("Свитеры", ("свитер", "sweater", "knit")),
-        ("Футболки", ("футболк", "t-shirt", "tshirt", " tee")),
+        ("Футболки", ("футболк", "поло", "polo", "t-shirt", "tshirt", " tee")),
         ("Лонгсливы", ("лонгслив", "longsleeve", "long sleeve")),
         ("Джинсы", ("джинс", "jeans")),
         ("Шорты", ("шорт", "shorts")),
