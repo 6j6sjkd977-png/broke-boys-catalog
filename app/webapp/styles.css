@@ -295,6 +295,21 @@ input, select, textarea {
   color: #8d2f2f;
 }
 
+.reset-filters {
+  margin: 4px 0 8px;
+}
+
+.reset-filters[hidden],
+.recent[hidden] {
+  display: none;
+}
+
+.recent {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
 .similar {
   display: grid;
   gap: 8px;

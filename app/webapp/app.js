@@ -6,10 +6,30 @@ if (tg) {
 
 const LIKE_KEY = "bbc_likes";
 const CART_KEY = "bbc_cart";
+const RECENT_KEY = "bbc_recent";
+const BRANDS = [
+  "C.P. Company",
+  "Palm Angels",
+  "Stone Island",
+  "Louis Vuitton",
+  "Chrome Hearts",
+  "Off-White",
+  "Timberland",
+  "Billionaire Boys Club",
+  "BBC",
+  "AMIRI",
+  "Amiri",
+  "Gucci",
+  "Nike",
+  "Jordan",
+];
+const SIZE_ORDER = ["XXS", "XS", "XS/S", "S", "S-M", "M", "L", "XL", "XXL", "UNI"];
 
 const state = {
   query: "",
   category: "",
+  brand: "",
+  size: "",
   price: "",
   sort: "default",
   items: [],
@@ -25,6 +45,7 @@ const state = {
   tab: "catalog",
   likes: loadIds(LIKE_KEY),
   cart: loadIds(CART_KEY),
+  recent: loadIds(RECENT_KEY),
   openedRequested: false,
 };
 
@@ -45,7 +66,14 @@ const els = {
   search: document.getElementById("search"),
   sort: document.getElementById("sort"),
   chips: document.getElementById("chips"),
+  brandChips: document.getElementById("brandChips"),
+  sizeChips: document.getElementById("sizeChips"),
   priceChips: document.getElementById("priceChips"),
+  resetFilters: document.getElementById("resetFilters"),
+  recentBlock: document.getElementById("recentBlock"),
+  recentRow: document.getElementById("recentRow"),
+  favClearSold: document.getElementById("favClearSold"),
+  cartClearSold: document.getElementById("cartClearSold"),
   grid: document.getElementById("grid"),
   favGrid: document.getElementById("favGrid"),
   count: document.getElementById("count"),
@@ -121,6 +149,30 @@ function conditionLabel(item) {
   const raw = String(item?.condition || "").trim();
   if (!raw) return "";
   return raw.includes("/") ? raw : `${raw}/10`;
+}
+
+function brandOf(item) {
+  const title = String(item?.title || "");
+  const found = BRANDS.find((brand) => title.toLowerCase().includes(brand.toLowerCase()));
+  if (!found) return "";
+  if (found === "Amiri") return "AMIRI";
+  if (found === "Billionaire Boys Club") return "BBC";
+  return found;
+}
+
+function sizeOf(item) {
+  const raw = String(item?.size || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!raw) return "";
+  if (raw === "S/M" || raw === "S-M") return "S-M";
+  return raw;
+}
+
+function sizeLabel(value) {
+  return value === "S-M" ? "S-M" : value;
+}
+
+function filtersActive() {
+  return Boolean(state.category || state.brand || state.size || state.price || state.query);
 }
 
 function isNew(item) {
@@ -221,8 +273,36 @@ function pruneSaved() {
   const alive = new Set(state.allItems.map((item) => Number(item.id)));
   state.likes = state.likes.filter((id) => alive.has(id));
   state.cart = state.cart.filter((id) => alive.has(id));
+  state.recent = state.recent.filter((id) => alive.has(id));
   saveIds(LIKE_KEY, state.likes);
   saveIds(CART_KEY, state.cart);
+  saveIds(RECENT_KEY, state.recent);
+}
+
+function rememberRecent(id) {
+  const itemId = Number(id);
+  if (!itemId) return;
+  state.recent = [itemId, ...state.recent.filter((row) => row !== itemId)].slice(0, 8);
+  saveIds(RECENT_KEY, state.recent);
+}
+
+function soldSaved(ids) {
+  return ids.filter((id) => {
+    const item = itemById(id);
+    return item && !isAvailable(item);
+  });
+}
+
+function clearSold(kind) {
+  if (kind === "likes") {
+    state.likes = state.likes.filter((id) => isAvailable(itemById(id)));
+    saveIds(LIKE_KEY, state.likes);
+  } else {
+    state.cart = state.cart.filter((id) => isAvailable(itemById(id)));
+    saveIds(CART_KEY, state.cart);
+  }
+  haptic("light");
+  renderSaved();
 }
 
 function isLiked(id) {
@@ -301,6 +381,71 @@ function renderPriceChips() {
     .join("");
 }
 
+function stockItems() {
+  return state.allItems.filter(isAvailable);
+}
+
+function renderBrandChips() {
+  const counts = new Map();
+  stockItems().forEach((item) => {
+    const brand = brandOf(item);
+    if (!brand) return;
+    counts.set(brand, (counts.get(brand) || 0) + 1);
+  });
+  const brands = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru"))
+    .map(([brand]) => brand);
+  const names = ["Все бренды", ...brands];
+  els.brandChips.innerHTML = names
+    .map((name) => {
+      const value = name === "Все бренды" ? "" : name;
+      const active = state.brand === value ? "active" : "";
+      return `<button class="chip ${active}" data-brand="${value}" type="button">${name}</button>`;
+    })
+    .join("");
+}
+
+function renderSizeChips() {
+  const sizes = [...new Set(stockItems().map(sizeOf).filter(Boolean))];
+  sizes.sort((a, b) => {
+    const ai = SIZE_ORDER.indexOf(a);
+    const bi = SIZE_ORDER.indexOf(b);
+    if (ai !== -1 || bi !== -1) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    const an = Number(a);
+    const bn = Number(b);
+    if (Number.isFinite(an) && Number.isFinite(bn)) return an - bn;
+    return a.localeCompare(b, "ru");
+  });
+  const names = ["Все размеры", ...sizes];
+  els.sizeChips.innerHTML = names
+    .map((name) => {
+      const value = name === "Все размеры" ? "" : name;
+      const active = state.size === value ? "active" : "";
+      return `<button class="chip ${active}" data-size="${value}" type="button">${name === "Все размеры" ? name : sizeLabel(name)}</button>`;
+    })
+    .join("");
+}
+
+function renderReset() {
+  els.resetFilters.hidden = !filtersActive();
+}
+
+function previewCard(item) {
+  const photo = item.thumb || item.photo;
+  const visual = photo
+    ? `<img src="${photo}" alt="">`
+    : `<div class="card-fallback">${ICONS[item.category] || "📦"}</div>`;
+  const size = item.size ? `размер ${item.size}<br>` : "";
+  const sold = isAvailable(item) ? "" : "Продано<br>";
+  return `<button class="similar-card" data-open="${item.id}" type="button">${visual}<span>${item.title}<br>${size}${sold}${money(item.price)}</span></button>`;
+}
+
+function renderRecent() {
+  const items = state.recent.map(itemById).filter(Boolean);
+  els.recentBlock.hidden = items.length === 0;
+  els.recentRow.innerHTML = items.map(previewCard).join("");
+}
+
 function matchesPrice(item) {
   const price = Number(item.price);
   if (!state.price) return true;
@@ -375,6 +520,7 @@ function renderFavorites() {
   const items = state.allItems.filter((item) => isLiked(item.id));
   els.favCount.textContent = items.length ? `${items.length} ${wordFor(items.length)}` : "";
   els.favEmpty.hidden = items.length > 0;
+  els.favClearSold.hidden = soldSaved(state.likes).length === 0;
   els.favGrid.innerHTML = items.map(cardHtml).join("");
   bindScrollers(els.favGrid);
 }
@@ -393,6 +539,7 @@ function renderCart() {
   const items = state.cart.map(itemById).filter(Boolean);
   els.cartCount.textContent = items.length ? `${items.length} ${wordFor(items.length)}` : "";
   els.cartEmpty.hidden = items.length > 0;
+  els.cartClearSold.hidden = soldSaved(state.cart).length === 0;
   els.cartList.innerHTML = items
     .map((item) => {
       const photo = item.thumb || item.photo;
@@ -431,10 +578,35 @@ function renderBadges() {
 }
 
 function renderSaved() {
+  renderRecent();
   renderGrid();
   renderFavorites();
   renderCart();
   renderBadges();
+}
+
+function refreshCatalog() {
+  state.items = applyLocalFilters(state.allItems);
+  renderChips();
+  renderBrandChips();
+  renderSizeChips();
+  renderPriceChips();
+  renderReset();
+  renderSaved();
+  if (!state.items.length) {
+    els.empty.hidden = false;
+    els.empty.textContent = "Ничего не найдено";
+  }
+}
+
+function resetFilters() {
+  state.query = "";
+  state.category = "";
+  state.brand = "";
+  state.size = "";
+  state.price = "";
+  els.search.value = "";
+  refreshCatalog();
 }
 
 function setTab(tab) {
@@ -453,13 +625,19 @@ function applyLocalFilters(items) {
   if (state.category) {
     rows = rows.filter((item) => item.category === state.category);
   }
+  if (state.brand) {
+    rows = rows.filter((item) => brandOf(item) === state.brand);
+  }
+  if (state.size) {
+    rows = rows.filter((item) => sizeOf(item) === state.size);
+  }
   if (state.price) {
     rows = rows.filter(matchesPrice);
   }
   if (state.query) {
     const query = state.query.toLowerCase();
     rows = rows.filter((item) =>
-      [item.title, item.description, item.category, item.size]
+      [item.title, item.description, item.category, item.size, brandOf(item)]
         .join(" ")
         .toLowerCase()
         .includes(query)
@@ -520,14 +698,7 @@ async function load() {
   if (meta.title) document.querySelector("h1").textContent = meta.title;
   state.allItems = catalogData.items;
   pruneSaved();
-  state.items = applyLocalFilters(state.allItems);
-  renderChips();
-  renderPriceChips();
-  renderSaved();
-  if (!state.items.length) {
-    els.empty.hidden = false;
-    els.empty.textContent = "Ничего не найдено";
-  }
+  refreshCatalog();
   openRequestedItem();
 }
 
@@ -659,6 +830,8 @@ function syncDetailActions() {
 
 function showDetail(item) {
   state.current = item;
+  rememberRecent(item.id);
+  renderRecent();
   state.photos = itemPhotos(item);
   state.photoIndex = 0;
   renderDetailPhotos();
@@ -699,7 +872,8 @@ function renderSimilar(item) {
       const visual = photo
         ? `<img src="${photo}" alt="">`
         : `<div class="card-fallback">${ICONS[entry.category] || "📦"}</div>`;
-      return `<button class="similar-card" data-open="${entry.id}" type="button">${visual}<span>${entry.title}<br>${money(entry.price)}</span></button>`;
+      const size = entry.size ? `<br>размер ${entry.size}` : "";
+      return `<button class="similar-card" data-open="${entry.id}" type="button">${visual}<span>${entry.title}${size}<br>${money(entry.price)}</span></button>`;
     })
     .join("");
 }
@@ -753,28 +927,52 @@ function markSwipe(scroller) {
   });
 }
 
-els.search.addEventListener("input", async (event) => {
+els.search.addEventListener("input", (event) => {
   state.query = event.target.value.trim();
-  await load();
+  refreshCatalog();
 });
 
-els.sort.addEventListener("change", async (event) => {
+els.sort.addEventListener("change", (event) => {
   state.sort = event.target.value;
-  await load();
+  refreshCatalog();
 });
 
-els.chips.addEventListener("click", async (event) => {
+els.chips.addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
   state.category = button.dataset.category;
-  await load();
+  refreshCatalog();
 });
 
-els.priceChips.addEventListener("click", async (event) => {
+els.brandChips.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-brand]");
+  if (!button) return;
+  state.brand = button.dataset.brand;
+  refreshCatalog();
+});
+
+els.sizeChips.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-size]");
+  if (!button) return;
+  state.size = button.dataset.size;
+  refreshCatalog();
+});
+
+els.priceChips.addEventListener("click", (event) => {
   const button = event.target.closest("[data-price]");
   if (!button) return;
   state.price = button.dataset.price;
-  await load();
+  refreshCatalog();
+});
+
+els.resetFilters.addEventListener("click", resetFilters);
+els.favClearSold.addEventListener("click", () => clearSold("likes"));
+els.cartClearSold.addEventListener("click", () => clearSold("cart"));
+els.recentRow.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-open]");
+  if (!button) return;
+  const item = itemById(button.dataset.open);
+  if (item) showDetail(item);
 });
 
 els.grid.addEventListener("click", onCardAreaClick);
