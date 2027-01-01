@@ -7,6 +7,7 @@ if (tg) {
 const LIKE_KEY = "bbc_likes";
 const CART_KEY = "bbc_cart";
 const RECENT_KEY = "bbc_recent";
+const GUEST_KEY = "bbc_guest";
 const BRANDS = [
   "C.P. Company",
   "Palm Angels",
@@ -42,6 +43,9 @@ const state = {
   seller: "workstyle_95",
   reviews: "https://t.me/otzivybroke",
   channel: "br0ke_shop",
+  ownerId: "7900189629",
+  statsUrl: "",
+  liveApi: false,
   tab: "catalog",
   likes: loadIds(LIKE_KEY),
   cart: loadIds(CART_KEY),
@@ -70,6 +74,13 @@ const els = {
   sizeChips: document.getElementById("sizeChips"),
   priceChips: document.getElementById("priceChips"),
   resetFilters: document.getElementById("resetFilters"),
+  activeFilters: document.getElementById("activeFilters"),
+  statsHeadBtn: document.getElementById("statsHeadBtn"),
+  statsSheet: document.getElementById("statsSheet"),
+  statsOnline: document.getElementById("statsOnline"),
+  statsTotal: document.getElementById("statsTotal"),
+  statsList: document.getElementById("statsList"),
+  statsEmpty: document.getElementById("statsEmpty"),
   recentBlock: document.getElementById("recentBlock"),
   recentRow: document.getElementById("recentRow"),
   favClearSold: document.getElementById("favClearSold"),
@@ -430,6 +441,46 @@ function renderReset() {
   els.resetFilters.hidden = !filtersActive();
 }
 
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function priceFilterLabel() {
+  if (state.price === "under") return "До 5 000";
+  if (state.price === "mid") return "5–10 000";
+  if (state.price === "over") return "От 10 000";
+  return "";
+}
+
+function renderActiveFilters() {
+  const items = [];
+  if (state.query) items.push(["query", `Поиск: ${state.query}`]);
+  if (state.category) items.push(["category", state.category]);
+  if (state.brand) items.push(["brand", state.brand]);
+  if (state.size) items.push(["size", `Размер ${state.size}`]);
+  if (state.price) items.push(["price", priceFilterLabel()]);
+  els.activeFilters.hidden = items.length === 0;
+  els.activeFilters.innerHTML = items
+    .map(([key, label]) => `<button class="chip active-filter" data-clear="${key}" type="button">${escapeHtml(label)} ×</button>`)
+    .join("");
+}
+
+function clearFilter(key) {
+  if (key === "query") {
+    state.query = "";
+    els.search.value = "";
+  }
+  if (key === "category") state.category = "";
+  if (key === "brand") state.brand = "";
+  if (key === "size") state.size = "";
+  if (key === "price") state.price = "";
+  refreshCatalog();
+}
+
 function previewCard(item) {
   const photo = item.thumb || item.photo;
   const visual = photo
@@ -592,6 +643,7 @@ function refreshCatalog() {
   renderSizeChips();
   renderPriceChips();
   renderReset();
+  renderActiveFilters();
   renderSaved();
   if (!state.items.length) {
     els.empty.hidden = false;
@@ -690,11 +742,16 @@ async function load() {
   const meta = catalogData.meta;
   state.categories = meta.categories || [];
   state.canEdit = Boolean(meta.can_edit) && catalogData.live;
+  state.liveApi = Boolean(catalogData.live);
   state.seller = meta.seller || "workstyle_95";
   state.reviews = meta.reviews || "https://t.me/otzivybroke";
   state.channel = meta.channel || "br0ke_shop";
+  state.ownerId = String(meta.owner_id || "7900189629");
+  state.statsUrl = String(meta.stats_url || "");
   applyReviews();
   els.addBtn.hidden = !state.canEdit;
+  syncStatsButton();
+  startPresence();
   if (meta.title) document.querySelector("h1").textContent = meta.title;
   state.allItems = catalogData.items;
   pruneSaved();
@@ -725,14 +782,114 @@ function openSheet(node) {
 function closeLightbox() {
   els.lightbox.hidden = true;
   resetZoom();
-  if (els.detail.hidden && els.editor.hidden) tg?.BackButton.hide();
+  if (els.detail.hidden && els.editor.hidden && els.statsSheet.hidden) tg?.BackButton.hide();
 }
 
 function closeSheets() {
   closeLightbox();
   els.detail.hidden = true;
   els.editor.hidden = true;
+  if (els.statsSheet) els.statsSheet.hidden = true;
   tg?.BackButton.hide();
+}
+
+function guestId() {
+  let value = localStorage.getItem(GUEST_KEY) || "";
+  if (!value) {
+    value = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(GUEST_KEY, value);
+  }
+  return value;
+}
+
+function statsBase() {
+  if (state.statsUrl) return state.statsUrl.replace(/\/$/, "");
+  if (state.liveApi) return "";
+  return "";
+}
+
+function isOwner() {
+  if (state.canEdit) return true;
+  const userId = tg?.initDataUnsafe?.user?.id;
+  return Boolean(userId && state.ownerId && String(userId) === String(state.ownerId));
+}
+
+function syncStatsButton() {
+  if (els.statsHeadBtn) els.statsHeadBtn.hidden = !isOwner() || (!state.liveApi && !state.statsUrl);
+}
+
+async function sendPresence() {
+  const base = statsBase();
+  if (!state.liveApi && !base) return;
+  try {
+    await fetch(`${base}/api/presence`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        init_data: tg?.initData || "",
+        guest_id: guestId(),
+      }),
+    });
+  } catch {
+    return;
+  }
+}
+
+function startPresence() {
+  if (startPresence.started) return;
+  startPresence.started = true;
+  sendPresence();
+  setInterval(() => {
+    if (document.hidden) return;
+    sendPresence();
+  }, 25000);
+}
+
+function renderStats(data) {
+  const online = data.online || [];
+  els.statsOnline.textContent = `Сейчас смотрят: ${data.online_count || 0}`;
+  els.statsTotal.textContent = `Всего пользователей: ${data.total || 0}`;
+  els.statsEmpty.hidden = online.length > 0;
+  els.statsList.innerHTML = online
+    .map((row) => {
+      const handle = row.username ? `@${row.username}` : "без username";
+      return `<div class="stats-row"><strong>${escapeHtml(row.name || "Гость")}</strong><span>${escapeHtml(handle)}</span></div>`;
+    })
+    .join("");
+}
+
+async function loadStats() {
+  const base = statsBase();
+  if (!state.liveApi && !base) throw new Error("Статистика недоступна");
+  const response = await fetch(`${base}/api/stats`, { headers: headers() });
+  if (!response.ok) throw new Error("Статистика доступна только владельцу");
+  renderStats(await response.json());
+}
+
+async function openStats() {
+  if (!isOwner()) return;
+  els.statsSheet.hidden = false;
+  tg?.BackButton.show();
+  const refresh = async () => {
+    try {
+      await loadStats();
+    } catch (error) {
+      els.statsOnline.textContent = error.message;
+      els.statsTotal.textContent = "";
+      els.statsList.innerHTML = "";
+      els.statsEmpty.hidden = true;
+    }
+  };
+  await refresh();
+  if (openStats.timer) clearInterval(openStats.timer);
+  openStats.timer = setInterval(() => {
+    if (els.statsSheet.hidden) {
+      clearInterval(openStats.timer);
+      openStats.timer = 0;
+      return;
+    }
+    refresh();
+  }, 10000);
 }
 
 function applyZoom() {
@@ -966,6 +1123,12 @@ els.priceChips.addEventListener("click", (event) => {
 });
 
 els.resetFilters.addEventListener("click", resetFilters);
+els.activeFilters.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-clear]");
+  if (!button) return;
+  clearFilter(button.dataset.clear);
+});
+els.statsHeadBtn?.addEventListener("click", openStats);
 els.favClearSold.addEventListener("click", () => clearSold("likes"));
 els.cartClearSold.addEventListener("click", () => clearSold("cart"));
 els.recentRow.addEventListener("click", (event) => {

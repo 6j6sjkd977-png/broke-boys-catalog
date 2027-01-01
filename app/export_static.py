@@ -28,6 +28,13 @@ def _rewrite_item(item: dict) -> dict:
     return rewritten
 
 
+def _stats_url() -> str:
+    path = Path(__file__).resolve().parent / "stats_public_url.txt"
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8").strip().rstrip("/")
+
+
 def export_static(dist: Path = DIST_DIR) -> Path:
     catalog.ensure_ready()
     if dist.exists():
@@ -63,6 +70,8 @@ def export_static(dist: Path = DIST_DIR) -> Path:
             "seller": settings.seller_username,
             "channel": settings.channel_username,
             "reviews": settings.reviews_url or "https://t.me/otzivybroke",
+            "owner_id": settings.telegram_chat_id or "7900189629",
+            "stats_url": _stats_url(),
         },
         "items": items,
     }

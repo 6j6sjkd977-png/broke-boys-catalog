@@ -299,9 +299,42 @@ input, select, textarea {
   margin: 4px 0 8px;
 }
 
+.active-filters {
+  padding-top: 4px;
+}
+
+.active-filter {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
 .reset-filters[hidden],
-.recent[hidden] {
+.recent[hidden],
+.active-filters[hidden],
+#statsHeadBtn[hidden],
+#statsSheet[hidden] {
   display: none;
+}
+
+.stats-list {
+  display: grid;
+  gap: 8px;
+}
+
+.stats-row {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.stats-row strong {
+  display: block;
+}
+
+.stats-row span {
+  color: var(--hint);
+  font-size: 13px;
 }
 
 .recent {
@@ -662,6 +695,7 @@ form.sheet-card label {
 #similarBlock[hidden],
 #catalogPane[hidden],
 #favPane[hidden],
-#cartPane[hidden] {
+#cartPane[hidden],
+#statsEmpty[hidden] {
   display: none;
 }
