@@ -61,6 +61,7 @@ def export_static(dist: Path = DIST_DIR) -> Path:
             "can_edit": False,
             "seller": settings.seller_username,
             "channel": settings.channel_username,
+            "reviews": settings.reviews_url or "https://t.me/otzivybroke",
         },
         "items": items,
     }

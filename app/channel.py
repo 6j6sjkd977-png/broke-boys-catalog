@@ -347,6 +347,7 @@ def caption_for_post(
     description: str = "",
     html: bool = False,
     quantity: int = 0,
+    item_id: int | None = None,
 ) -> str:
     stock_bot = "catalog_broke_bot"
     reviews = (settings.reviews_url or "https://t.me/otzivybroke").strip()
@@ -366,6 +367,15 @@ def caption_for_post(
     reviews_link = (
         f'<a href="{_html(reviews)}">Отзывы ✅</a>' if html else "Отзывы ✅"
     )
+    item_link = ""
+    if item_id:
+        base = (settings.webapp_url or "https://6j6sjkd977-png.github.io/broke-boys-catalog/").strip()
+        if not base.endswith("/"):
+            base += "/"
+        item_url = f"{base}?item={int(item_id)}"
+        item_link = (
+            f'<a href="{_html(item_url)}">Открыть вещь</a>' if html else "Открыть вещь"
+        )
     lines = [title_text]
     qty = quantity_label(quantity)
     if qty:
@@ -387,6 +397,7 @@ def caption_for_post(
             "#наличие",
             "",
             stock_link,
+            *([item_link] if item_link else []),
             reviews_link,
         ]
     )
