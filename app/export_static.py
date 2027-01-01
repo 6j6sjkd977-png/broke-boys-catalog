@@ -35,7 +35,8 @@ def export_static(dist: Path = DIST_DIR) -> Path:
     photos_dir = dist / "photos"
     photos_dir.mkdir(parents=True)
 
-    items = [_rewrite_item(item) for item in catalog.list_items()]
+    items = [_rewrite_item(item) for item in catalog.list_items(stock_only=False)]
+    stock_count = sum(1 for item in items if item.get("in_stock"))
     needed: set[str] = set()
     for item in items:
         for key in ("photo", "thumb"):
@@ -57,7 +58,7 @@ def export_static(dist: Path = DIST_DIR) -> Path:
         "meta": {
             "title": settings.shop_name,
             "categories": catalog.categories(),
-            "total": len(items),
+            "total": stock_count,
             "can_edit": False,
             "seller": settings.seller_username,
             "channel": settings.channel_username,

@@ -257,12 +257,81 @@ input, select, textarea {
   letter-spacing: 0.02em;
 }
 
+.header-links {
+  display: flex;
+  gap: 12px;
+  margin: 6px 0 0;
+}
+
 .reviews-link {
   display: inline-block;
-  margin-top: 6px;
+  margin-top: 0;
   color: var(--accent);
   font-size: 13px;
   text-decoration: none;
+}
+
+.card-sold {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(141, 47, 47, 0.92);
+  color: #fff;
+  font-size: 11px;
+}
+
+.sold-label,
+.terms {
+  margin: 0;
+  color: var(--hint);
+  font-size: 13px;
+}
+
+.sold-label {
+  margin: 0 12px 12px;
+  font-weight: 700;
+  color: #8d2f2f;
+}
+
+.similar {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.similar-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.similar-card {
+  flex: 0 0 112px;
+  border: 0;
+  padding: 0;
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.similar-card img,
+.similar-card .card-fallback {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  display: block;
+}
+
+.similar-card span {
+  display: block;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .card-body {
@@ -572,6 +641,10 @@ form.sheet-card label {
 
 .cart-total[hidden],
 #cartBuyBtn[hidden],
+#cartTerms[hidden],
+#detailCartBtn[hidden],
+#buyBtn[hidden],
+#similarBlock[hidden],
 #catalogPane[hidden],
 #favPane[hidden],
 #cartPane[hidden] {

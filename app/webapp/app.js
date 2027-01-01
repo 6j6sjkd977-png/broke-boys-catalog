@@ -10,6 +10,7 @@ const CART_KEY = "bbc_cart";
 const state = {
   query: "",
   category: "",
+  price: "",
   sort: "default",
   items: [],
   allItems: [],
@@ -20,6 +21,7 @@ const state = {
   photoIndex: 0,
   seller: "workstyle_95",
   reviews: "https://t.me/otzivybroke",
+  channel: "br0ke_shop",
   tab: "catalog",
   likes: loadIds(LIKE_KEY),
   cart: loadIds(CART_KEY),
@@ -43,6 +45,7 @@ const els = {
   search: document.getElementById("search"),
   sort: document.getElementById("sort"),
   chips: document.getElementById("chips"),
+  priceChips: document.getElementById("priceChips"),
   grid: document.getElementById("grid"),
   favGrid: document.getElementById("favGrid"),
   count: document.getElementById("count"),
@@ -160,6 +163,41 @@ function applyReviews() {
   const detail = document.getElementById("reviewsDetailBtn");
   if (header) header.href = url;
   if (detail) detail.href = url;
+  const channel = document.getElementById("channelLink");
+  if (channel) channel.href = `https://t.me/${state.channel || "br0ke_shop"}`;
+}
+
+function isAvailable(item) {
+  return Boolean(item) && item.in_stock !== false;
+}
+
+function itemUrl(item) {
+  const path = location.pathname.endsWith("/")
+    ? location.pathname
+    : location.pathname.replace(/\/[^/]*$/, "/");
+  return `${location.origin}${path}?item=${item.id}`;
+}
+
+async function shareItem(item) {
+  const url = itemUrl(item);
+  const text = `${item.title} — ${money(item.price)}`;
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
+    return;
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: item.title, text, url });
+      return;
+    } catch {
+      return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    window.prompt("Ссылка на вещь", url);
+  }
 }
 
 function haptic(kind = "light") {
@@ -207,6 +245,8 @@ function toggleLike(id) {
 
 function toggleCart(id) {
   const itemId = Number(id);
+  const item = itemById(itemId);
+  if (!inCart(itemId) && !isAvailable(item)) return;
   if (inCart(itemId)) state.cart = state.cart.filter((row) => row !== itemId);
   else state.cart = [...state.cart, itemId];
   saveIds(CART_KEY, state.cart);
@@ -246,6 +286,31 @@ function renderChips() {
     .join("");
 }
 
+function renderPriceChips() {
+  const options = [
+    ["", "Любая цена"],
+    ["under", "До 5 000"],
+    ["mid", "5–10 000"],
+    ["over", "От 10 000"],
+  ];
+  els.priceChips.innerHTML = options
+    .map(([value, label]) => {
+      const active = state.price === value ? "active" : "";
+      return `<button class="chip ${active}" data-price="${value}" type="button">${label}</button>`;
+    })
+    .join("");
+}
+
+function matchesPrice(item) {
+  const price = Number(item.price);
+  if (!state.price) return true;
+  if (!Number.isFinite(price)) return false;
+  if (state.price === "under") return price <= 5000;
+  if (state.price === "mid") return price > 5000 && price <= 10000;
+  if (state.price === "over") return price > 10000;
+  return true;
+}
+
 function cardMedia(item) {
   const photos = itemPhotos(item, true);
   const slides = photos.length
@@ -259,7 +324,7 @@ function cardMedia(item) {
       <div class="card-scroller">${slides}</div>
       ${dots}
       <button class="card-like ${isLiked(item.id) ? "liked" : ""}" data-like="${item.id}" type="button" aria-label="Нравится">${isLiked(item.id) ? "♥" : "♡"}</button>
-      ${isNew(item) ? `<span class="card-new">Новинка</span>` : ""}
+      ${!isAvailable(item) ? `<span class="card-sold">Продано</span>` : isNew(item) ? `<span class="card-new">Новинка</span>` : ""}
     </div>
   `;
 }
@@ -280,9 +345,9 @@ function cardHtml(item) {
         <p class="price">${money(item.price)}</p>
         <p class="meta">${[item.category, item.size && `размер ${item.size}`, conditionLabel(item) && `состояние ${conditionLabel(item)}`].filter(Boolean).join(" · ")}</p>
       </button>
-      <button class="cart-add ${inCart(item.id) ? "in-cart" : ""}" data-cart="${item.id}" type="button">
-        ${inCart(item.id) ? "В корзине" : "В корзину"}
-      </button>
+      ${isAvailable(item)
+        ? `<button class="cart-add ${inCart(item.id) ? "in-cart" : ""}" data-cart="${item.id}" type="button">${inCart(item.id) ? "В корзине" : "В корзину"}</button>`
+        : `<p class="sold-label">Продано</p>`}
     </article>
   `;
 }
@@ -315,7 +380,7 @@ function renderFavorites() {
 }
 
 function cartMessage() {
-  const items = state.cart.map(itemById).filter(Boolean);
+  const items = state.cart.map(itemById).filter((item) => isAvailable(item));
   const lines = ["Здравствуйте! Хочу купить:", ""];
   items.forEach((item) => {
     const size = item.size ? `, размер ${item.size}` : "";
@@ -341,18 +406,21 @@ function renderCart() {
             <h3>${item.title}</h3>
             ${quantityLine(item) ? `<p class="qty">${quantityLine(item)}</p>` : ""}
             <p class="price">${money(item.price)}</p>
-            <p class="meta">${[item.category, item.size && `размер ${item.size}`, conditionLabel(item) && `состояние ${conditionLabel(item)}`].filter(Boolean).join(" · ")}</p>
+            <p class="meta">${[item.category, item.size && `размер ${item.size}`, conditionLabel(item) && `состояние ${conditionLabel(item)}`, !isAvailable(item) && "Продано"].filter(Boolean).join(" · ")}</p>
           </div>
           <button class="cart-remove" data-cart="${item.id}" type="button" aria-label="Убрать">×</button>
         </article>
       `;
     })
     .join("");
-  const sum = items.reduce((total, item) => total + (Number(item.price) || 0), 0);
-  els.cartTotal.hidden = items.length === 0;
-  els.cartBuyBtn.hidden = items.length === 0;
+  const available = items.filter(isAvailable);
+  const sum = available.reduce((total, item) => total + (Number(item.price) || 0), 0);
+  els.cartTotal.hidden = available.length === 0;
+  els.cartBuyBtn.hidden = available.length === 0;
   els.cartSum.textContent = money(sum);
   els.cartBuyBtn.href = sellerLink(cartMessage());
+  const terms = document.getElementById("cartTerms");
+  if (terms) terms.hidden = available.length === 0;
 }
 
 function renderBadges() {
@@ -381,8 +449,12 @@ function setTab(tab) {
 
 function applyLocalFilters(items) {
   let rows = [...items];
+  rows = rows.filter(isAvailable);
   if (state.category) {
     rows = rows.filter((item) => item.category === state.category);
+  }
+  if (state.price) {
+    rows = rows.filter(matchesPrice);
   }
   if (state.query) {
     const query = state.query.toLowerCase();
@@ -442,22 +514,15 @@ async function load() {
   state.canEdit = Boolean(meta.can_edit) && catalogData.live;
   state.seller = meta.seller || "workstyle_95";
   state.reviews = meta.reviews || "https://t.me/otzivybroke";
+  state.channel = meta.channel || "br0ke_shop";
   applyReviews();
   els.addBtn.hidden = !state.canEdit;
   if (meta.title) document.querySelector("h1").textContent = meta.title;
   state.allItems = catalogData.items;
   pruneSaved();
-  if (catalogData.live) {
-    const params = new URLSearchParams();
-    if (state.query) params.set("q", state.query);
-    if (state.category) params.set("category", state.category);
-    if (state.sort) params.set("sort", state.sort);
-    const data = await api(`/api/items?${params.toString()}`);
-    state.items = data.items;
-  } else {
-    state.items = applyLocalFilters(state.allItems);
-  }
+  state.items = applyLocalFilters(state.allItems);
   renderChips();
+  renderPriceChips();
   renderSaved();
   if (!state.items.length) {
     els.empty.hidden = false;
@@ -586,7 +651,10 @@ function syncDetailActions() {
   const liked = isLiked(state.current.id);
   els.detailLikeBtn.classList.toggle("liked", liked);
   els.detailLikeBtn.textContent = liked ? "♥" : "♡";
+  const available = isAvailable(state.current);
+  els.detailCartBtn.hidden = !available;
   els.detailCartBtn.textContent = inCart(state.current.id) ? "В корзине" : "В корзину";
+  document.getElementById("buyBtn").hidden = !available;
 }
 
 function showDetail(item) {
@@ -613,8 +681,27 @@ function showDetail(item) {
   document.getElementById("buyBtn").href = sellerLink(itemMessage(item));
   applyReviews();
   els.detailActions.hidden = !state.canEdit;
+  renderSimilar(item);
   syncDetailActions();
   openSheet(els.detail);
+}
+
+function renderSimilar(item) {
+  const block = document.getElementById("similarBlock");
+  const row = document.getElementById("similarRow");
+  const similar = state.allItems
+    .filter((entry) => isAvailable(entry) && entry.category === item.category && Number(entry.id) !== Number(item.id))
+    .slice(0, 6);
+  block.hidden = similar.length === 0;
+  row.innerHTML = similar
+    .map((entry) => {
+      const photo = entry.thumb || entry.photo;
+      const visual = photo
+        ? `<img src="${photo}" alt="">`
+        : `<div class="card-fallback">${ICONS[entry.category] || "📦"}</div>`;
+      return `<button class="similar-card" data-open="${entry.id}" type="button">${visual}<span>${entry.title}<br>${money(entry.price)}</span></button>`;
+    })
+    .join("");
 }
 
 function fillForm(item) {
@@ -683,6 +770,13 @@ els.chips.addEventListener("click", async (event) => {
   await load();
 });
 
+els.priceChips.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-price]");
+  if (!button) return;
+  state.price = button.dataset.price;
+  await load();
+});
+
 els.grid.addEventListener("click", onCardAreaClick);
 els.favGrid.addEventListener("click", onCardAreaClick);
 els.cartList.addEventListener("click", onCardAreaClick);
@@ -697,6 +791,13 @@ document.getElementById("favHeadBtn").addEventListener("click", () => setTab("fa
 document.getElementById("cartHeadBtn").addEventListener("click", () => setTab("cart"));
 els.detailLikeBtn.addEventListener("click", () => state.current && toggleLike(state.current.id));
 els.detailCartBtn.addEventListener("click", () => state.current && toggleCart(state.current.id));
+document.getElementById("shareBtn").addEventListener("click", () => state.current && shareItem(state.current));
+document.getElementById("similarRow").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-open]");
+  if (!button) return;
+  const item = itemById(button.dataset.open);
+  if (item) showDetail(item);
+});
 
 els.addBtn.addEventListener("click", () => {
   fillForm(null);

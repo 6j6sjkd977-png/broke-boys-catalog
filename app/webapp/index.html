@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Broke Boys Club</title>
-    <link rel="stylesheet" href="/static/styles.css?v=16" />
+    <link rel="stylesheet" href="/static/styles.css?v=17" />
   </head>
   <body>
     <div class="app">
@@ -12,7 +12,10 @@
         <div>
           <p class="eyebrow">В наличии</p>
           <h1>Broke Boys Club</h1>
-          <a class="reviews-link" id="reviewsLink" href="https://t.me/otzivybroke" target="_blank" rel="noreferrer">Отзывы</a>
+          <p class="header-links">
+            <a class="reviews-link" id="reviewsLink" href="https://t.me/otzivybroke" target="_blank" rel="noreferrer">Отзывы</a>
+            <a class="reviews-link" id="channelLink" href="https://t.me/br0ke_shop" target="_blank" rel="noreferrer">Канал</a>
+          </p>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="favHeadBtn" type="button" aria-label="Избранное">♡</button>
@@ -41,6 +44,7 @@
         </label>
 
         <div class="chips" id="chips"></div>
+        <div class="chips" id="priceChips"></div>
         <p class="count" id="count"></p>
         <section class="grid" id="grid"></section>
         <p class="empty" id="empty">Загружаю наличие…</p>
@@ -61,6 +65,7 @@
           <strong id="cartSum"></strong>
         </div>
         <a class="primary buy" id="cartBuyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer" hidden>Написать продавцу</a>
+        <p class="terms" id="cartTerms" hidden>Личная встреча, город СПб / предоплата</p>
       </section>
     </div>
 
@@ -82,9 +87,15 @@
         <p class="qty" id="detailQty" hidden></p>
         <p class="price" id="detailPrice"></p>
         <p class="desc" id="detailDesc"></p>
+        <p class="terms">Личная встреча, город СПб / предоплата</p>
         <button class="primary" id="detailCartBtn" type="button">В корзину</button>
         <a class="ghost buy" id="buyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer">Написать продавцу</a>
+        <button class="ghost buy" id="shareBtn" type="button">Поделиться</button>
         <a class="ghost buy" id="reviewsDetailBtn" href="https://t.me/otzivybroke" target="_blank" rel="noreferrer">Отзывы</a>
+        <section class="similar" id="similarBlock" hidden>
+          <p class="eyebrow">Похожие вещи</p>
+          <div class="similar-row" id="similarRow"></div>
+        </section>
         <div class="sheet-actions" id="detailActions" hidden>
           <button class="ghost" id="editBtn" type="button">Изменить</button>
           <button class="danger" id="deleteBtn" type="button">Удалить</button>
@@ -131,6 +142,6 @@
     </div>
 
     <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-    <script src="/static/app.js?v=16" defer></script>
+    <script src="/static/app.js?v=17" defer></script>
   </body>
 </html>
