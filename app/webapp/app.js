@@ -1,8 +1,47 @@
 const tg = window.Telegram?.WebApp;
-if (tg) {
+
+function keepMiniAppOpen() {
+  if (!tg) return;
   tg.ready();
   tg.expand();
+  tg.disableVerticalSwipes?.();
 }
+
+keepMiniAppOpen();
+tg?.onEvent?.("viewportChanged", keepMiniAppOpen);
+tg?.onEvent?.("activated", keepMiniAppOpen);
+
+function nestedScroller(node) {
+  let el = node instanceof Element ? node : node?.parentElement;
+  while (el && el !== document.body && el !== document.documentElement) {
+    const style = getComputedStyle(el);
+    const canScroll = /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1;
+    if (canScroll) return el;
+    el = el.parentElement;
+  }
+  return null;
+}
+
+function pageScrollTop() {
+  return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+}
+
+let swipeStartX = 0;
+let swipeStartY = 0;
+document.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1) return;
+  swipeStartX = event.touches[0].clientX;
+  swipeStartY = event.touches[0].clientY;
+}, { passive: true });
+document.addEventListener("touchmove", (event) => {
+  if (event.touches.length !== 1) return;
+  const dx = event.touches[0].clientX - swipeStartX;
+  const dy = event.touches[0].clientY - swipeStartY;
+  if (dy <= 2 || Math.abs(dy) <= Math.abs(dx)) return;
+  const scroller = nestedScroller(event.target);
+  const atTop = scroller ? scroller.scrollTop <= 0 : pageScrollTop() <= 0;
+  if (atTop) event.preventDefault();
+}, { passive: false });
 
 const LIKE_KEY = "bbc_likes";
 const CART_KEY = "bbc_cart";
@@ -114,6 +153,9 @@ const els = {
   cartBadge: document.getElementById("cartBadge"),
   detailLikeBtn: document.getElementById("detailLikeBtn"),
   detailCartBtn: document.getElementById("detailCartBtn"),
+  detailOrderBtn: document.getElementById("detailOrderBtn"),
+  orderForm: document.getElementById("orderForm"),
+  orderNote: document.getElementById("orderNote"),
 };
 
 const ICONS = {
@@ -617,8 +659,82 @@ function renderCart() {
   els.cartBuyBtn.hidden = available.length === 0;
   els.cartSum.textContent = money(sum);
   els.cartBuyBtn.href = sellerLink(cartMessage());
+  if (els.orderForm) els.orderForm.hidden = available.length === 0;
   const terms = document.getElementById("cartTerms");
   if (terms) terms.hidden = available.length === 0;
+}
+
+function orderBase() {
+  return statsBase();
+}
+
+function showOrderNote(text) {
+  if (!els.orderNote) return;
+  els.orderNote.hidden = !text;
+  els.orderNote.textContent = text || "";
+}
+
+async function submitOrder(event) {
+  event.preventDefault();
+  const available = state.cart.map(itemById).filter((item) => isAvailable(item));
+  if (!available.length) {
+    showOrderNote("В заказе нет вещей в наличии");
+    return;
+  }
+  const phone = els.orderForm.phone.value.trim();
+  const pickup = els.orderForm.pickup.value.trim();
+  const comment = els.orderForm.comment.value.trim();
+  if (!phone) {
+    showOrderNote("Укажите номер телефона");
+    return;
+  }
+  if (pickup.length < 5) {
+    showOrderNote("Укажите адрес пункта выдачи");
+    return;
+  }
+  const base = orderBase();
+  if (!state.liveApi && !base) {
+    showOrderNote("Сейчас заказ отправить нельзя. Напишите продавцу.");
+    return;
+  }
+  const button = els.orderForm.querySelector("button[type='submit']");
+  button.disabled = true;
+  showOrderNote("Отправляю заказ…");
+  try {
+    const response = await fetch(`${base}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone,
+        pickup,
+        comment,
+        init_data: tg?.initData || "",
+        item_ids: available.map((item) => Number(item.id)),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || "Не удалось отправить заказ");
+    }
+    const ordered = new Set(available.map((item) => Number(item.id)));
+    state.cart = state.cart.filter((id) => !ordered.has(Number(id)));
+    saveIds(CART_KEY, state.cart);
+    els.orderForm.reset();
+    renderSaved();
+    showOrderNote("Заказ отправлен. Продавец свяжется с вами.");
+    haptic("medium");
+  } catch (error) {
+    showOrderNote(error.message || "Не удалось отправить заказ");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function openOrderFromDetail() {
+  if (!state.current || !isAvailable(state.current)) return;
+  if (!inCart(state.current.id)) toggleCart(state.current.id);
+  closeSheets();
+  setTab("cart");
 }
 
 function renderBadges() {
@@ -982,6 +1098,7 @@ function syncDetailActions() {
   const available = isAvailable(state.current);
   els.detailCartBtn.hidden = !available;
   els.detailCartBtn.textContent = inCart(state.current.id) ? "В корзине" : "В корзину";
+  if (els.detailOrderBtn) els.detailOrderBtn.hidden = !available;
   document.getElementById("buyBtn").hidden = !available;
 }
 
@@ -1152,6 +1269,8 @@ document.getElementById("favHeadBtn").addEventListener("click", () => setTab("fa
 document.getElementById("cartHeadBtn").addEventListener("click", () => setTab("cart"));
 els.detailLikeBtn.addEventListener("click", () => state.current && toggleLike(state.current.id));
 els.detailCartBtn.addEventListener("click", () => state.current && toggleCart(state.current.id));
+els.detailOrderBtn?.addEventListener("click", openOrderFromDetail);
+els.orderForm?.addEventListener("submit", submitOrder);
 document.getElementById("shareBtn").addEventListener("click", () => state.current && shareItem(state.current));
 document.getElementById("similarRow").addEventListener("click", (event) => {
   const button = event.target.closest("[data-open]");

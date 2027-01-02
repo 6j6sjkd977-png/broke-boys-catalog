@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Broke Boys Club</title>
-    <link rel="stylesheet" href="/static/styles.css?v=19" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="/static/styles.css?v=21" />
   </head>
   <body>
     <div class="app">
@@ -75,8 +76,21 @@
           <span>Итого</span>
           <strong id="cartSum"></strong>
         </div>
-        <a class="primary buy" id="cartBuyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer" hidden>Написать продавцу</a>
-        <p class="terms" id="cartTerms" hidden>Личная встреча, город СПб / предоплата</p>
+        <form class="order-form" id="orderForm" hidden>
+          <label>Телефон
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required />
+          </label>
+          <label>Адрес пункта выдачи
+            <textarea name="pickup" rows="3" maxlength="300" placeholder="Город, улица, пункт выдачи" required></textarea>
+          </label>
+          <label>Комментарий
+            <textarea name="comment" rows="2" maxlength="500" placeholder="Необязательно"></textarea>
+          </label>
+          <button class="primary" type="submit">Оформить заказ</button>
+          <p class="order-note" id="orderNote" hidden></p>
+        </form>
+        <a class="ghost buy" id="cartBuyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer" hidden>Написать продавцу</a>
+        <p class="terms" id="cartTerms" hidden>Доставка в пункт выдачи / предоплата</p>
       </section>
     </div>
 
@@ -98,8 +112,9 @@
         <p class="qty" id="detailQty" hidden></p>
         <p class="price" id="detailPrice"></p>
         <p class="desc" id="detailDesc"></p>
-        <p class="terms">Личная встреча, город СПб / предоплата</p>
+        <p class="terms">Доставка в пункт выдачи / предоплата</p>
         <button class="primary" id="detailCartBtn" type="button">В корзину</button>
+        <button class="ghost buy" id="detailOrderBtn" type="button">Оформить заказ</button>
         <a class="ghost buy" id="buyBtn" href="https://t.me/workstyle_95" target="_blank" rel="noreferrer">Написать продавцу</a>
         <button class="ghost buy" id="shareBtn" type="button">Поделиться</button>
         <a class="ghost buy" id="reviewsDetailBtn" href="https://t.me/otzivybroke" target="_blank" rel="noreferrer">Отзывы</a>
@@ -163,7 +178,6 @@
       <p class="lightbox-count" id="lightboxCount"></p>
     </div>
 
-    <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-    <script src="/static/app.js?v=19" defer></script>
+    <script src="/static/app.js?v=21" defer></script>
   </body>
 </html>
